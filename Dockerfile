@@ -30,10 +30,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get update && apt-get install -y --no-install-recommends \
     build-essential docker-buildx-plugin docker-ce-cli docker-compose-plugin gh git jq libffi-dev libssl-dev \
     python3 python3-dev python3-pip python3-venv ssh sudo xvfb mesa-vulkan-drivers libgl1-mesa-dri \
-    && curl https://sh.rustup.rs -sSf | sh -s -- --default-toolchain stable -y --no-modify-path --profile minimal \
+    && curl https://sh.rustup.rs -sSf | sh -s -- --default-toolchain stable -y --no-modify-path --profile minimal --component clippy \
     && rustup --version \
     && cargo --version \
     && rm -rf /var/lib/apt/lists/*
+
+RUN curl -LfsS -o zola.tar.gz https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-musl.tar.gz \
+    && tar -xzf zola.tar.gz -C /usr/local/bin zola \
+    && chmod 755 /usr/local/bin/zola \
+    && curl -LfsS -o node.tar.xz https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.xz \
+    && mkdir -p /usr/local/lib/nodejs \
+    && tar -xJf node.tar.xz -C /usr/local/lib/nodejs \
+    && ln -sfn /usr/local/lib/nodejs/node-v22.23.5-linux-x64/bin/node /usr/local/bin/node
 
 # Add docker user to docker group and allow GID fix at startup
 RUN usermod -aG docker docker \
