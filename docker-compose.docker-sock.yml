@@ -1,0 +1,8 @@
+# Opt-in: give the runner's jobs the host Docker socket.
+# WARNING: a job that can use the socket has root on the host. Use this only for a runner whose
+# jobs need Docker and come from trusted code. CamCraft gates do not need it.
+#   docker compose -f docker-compose.yml -f docker-compose.docker-sock.yml up -d
+services:
+  runner:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
