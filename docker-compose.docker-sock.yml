@@ -1,0 +1,7 @@
+# The host Docker socket for the runner's jobs (jobs that start other containers need it).
+# On by default through COMPOSE_FILE in .env. To run a runner without it, set COMPOSE_FILE=docker-compose.yml.
+# Note: a job that can use the socket has root on the host.
+services:
+  runner:
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

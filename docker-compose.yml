@@ -6,7 +6,9 @@ services:
       - .env
     volumes:
       - runner-data:/home/docker/actions-runner
-      - /var/run/docker.sock:/var/run/docker.sock
+      # One compile cache for every runner container on this host (see .env.example, SCCACHE_*).
+      - sccache:/home/docker/.cache/sccache
+      # The Docker socket is in docker-compose.docker-sock.yml. COMPOSE_FILE in .env adds it by default.
     logging:
       driver: "json-file"
       options:
@@ -21,11 +23,15 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '8'
-          memory: 16G
+          # Set in .env. Keep CAMCRAFT_GATE_JOBS equal to RUNNER_CPUS.
+          cpus: '${RUNNER_CPUS:-8}'
+          memory: ${RUNNER_MEMORY:-16G}
         reservations:
           cpus: '2'
           memory: 2G
 
 volumes:
   runner-data:
+  sccache:
+    # A fixed name, so that runner containers of other compose projects on this host share it.
+    name: runner-sccache
