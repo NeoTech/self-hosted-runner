@@ -8,8 +8,7 @@ services:
       - runner-data:/home/docker/actions-runner
       # One compile cache for every runner container on this host (see .env.example, SCCACHE_*).
       - sccache:/home/docker/.cache/sccache
-      # No Docker socket by default: a job with the socket has root on the host.
-      # To give jobs Docker, add -f docker-compose.docker-sock.yml (see README.md).
+      # The Docker socket is in docker-compose.docker-sock.yml. COMPOSE_FILE in .env adds it by default.
     logging:
       driver: "json-file"
       options:
@@ -24,10 +23,9 @@ services:
     deploy:
       resources:
         limits:
-          # Keep CAMCRAFT_GATE_JOBS in .env equal to this CPU limit.
-          cpus: '8'
-          # The CamCraft batch gate peaked at about 36 GB on a 32-thread host; 16G runs out at the link steps.
-          memory: 48G
+          # Set in .env. Keep CAMCRAFT_GATE_JOBS equal to RUNNER_CPUS.
+          cpus: '${RUNNER_CPUS:-8}'
+          memory: ${RUNNER_MEMORY:-16G}
         reservations:
           cpus: '2'
           memory: 2G

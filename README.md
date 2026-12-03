@@ -16,17 +16,16 @@ A GitHub Actions runner in a container, for the CamCraft gates.
 Use one folder (one compose project) for each runner, each with its own `.env` (`NAME`).
 All of them share the `runner-sccache` volume, so a warm cache helps each runner.
 Split the CPUs: the sum of the `cpus` limits (and of `CAMCRAFT_GATE_JOBS`) stays at or below the core count.
-Give each runner enough memory: a CamCraft batch gate peaked at about 36 GB.
+Set `RUNNER_CPUS` and `RUNNER_MEMORY` in each `.env` (defaults 8 and 16G).
 
 A registration token is valid for about one hour and can register several runners.
 
-## Labels
+## Settings in .env
 
-Use the label of the one job kind that this runner takes. Only the cut runner has `camcraft-cut`.
-
-## Docker socket (opt-in)
-
-By default the jobs get no Docker socket. A job that can use the socket has root on the host,
-and the post-merge gate runs merged code. To give jobs Docker on a trusted runner:
-
-    docker compose -f docker-compose.yml -f docker-compose.docker-sock.yml up -d
+| Setting | Default | Meaning |
+|---|---|---|
+| `LABELS` | all three camcraft labels | the job kinds this runner takes |
+| `COMPOSE_FILE` | `docker-compose.yml:docker-compose.docker-sock.yml` | with the Docker socket for the jobs; `docker-compose.yml` alone runs without it |
+| `RUNNER_CPUS`, `RUNNER_MEMORY` | `8`, `16G` | container limits |
+| `CAMCRAFT_GATE_JOBS` | `8` | gate job budget; keep it equal to `RUNNER_CPUS` |
+| `RUSTC_WRAPPER`, `SCCACHE_*` | sccache on | shared compile cache |
